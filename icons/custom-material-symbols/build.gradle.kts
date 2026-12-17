@@ -1,14 +1,24 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+
 plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.compose)
-
+    alias(mihonx.plugins.kotlin.multiplatform)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.kotlin.compose.compiler)
     alias(mihonx.plugins.spotless)
-
     alias(libs.plugins.valkyrie)
 }
 
-android {
-    namespace = "mihon.icons.custommaterialsymbols"
+kotlin {
+    android {
+        namespace = "mihon.icons.custommaterialsymbols"
+    }
+
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.compose.ui)
+        }
+    }
 }
 
 spotless {
@@ -29,7 +39,7 @@ valkyrie {
 
     iconPack {
         name = "CustomMaterialSymbols"
-        targetSourceSet = "main"
+        targetSourceSet = "commonMain"
 
         nested {
             name = "Rounded"
@@ -37,8 +47,4 @@ valkyrie {
             autoMirror = false
         }
     }
-}
-
-dependencies {
-    api(libs.androidx.compose.ui)
 }

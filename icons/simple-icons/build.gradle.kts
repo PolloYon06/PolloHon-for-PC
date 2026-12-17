@@ -1,14 +1,24 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+
 plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.compose)
-
+    alias(mihonx.plugins.kotlin.multiplatform)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.kotlin.compose.compiler)
     alias(mihonx.plugins.spotless)
-
     alias(libs.plugins.valkyrie)
 }
 
-android {
-    namespace = "mihon.icons.simpleicons"
+kotlin {
+    android {
+        namespace = "mihon.icons.simpleicons"
+    }
+
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.compose.ui)
+        }
+    }
 }
 
 spotless {
@@ -29,10 +39,6 @@ valkyrie {
 
     iconPack {
         name = "SimpleIcons"
-        targetSourceSet = "main"
+        targetSourceSet = "commonMain"
     }
-}
-
-dependencies {
-    api(libs.androidx.compose.ui)
 }

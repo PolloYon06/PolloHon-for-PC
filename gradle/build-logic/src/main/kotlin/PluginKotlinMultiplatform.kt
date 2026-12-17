@@ -30,6 +30,8 @@ class PluginKotlinMultiplatform : Plugin<Project> {
             @OptIn(ExperimentalKotlinGradlePluginApi::class)
             applyDefaultHierarchyTemplate()
 
+            jvm()
+
             android {
                 minSdk = mihonx.versions.android.sdk.min.get().toInt()
                 compileSdk {

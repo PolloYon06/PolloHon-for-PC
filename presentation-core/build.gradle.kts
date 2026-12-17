@@ -1,15 +1,17 @@
-plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.compose)
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
+plugins {
+    alias(mihonx.plugins.kotlin.multiplatform)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.kotlin.compose.compiler)
     alias(mihonx.plugins.spotless)
 }
 
-android {
-    namespace = "tachiyomi.presentation.core"
-}
-
 kotlin {
+    android {
+        namespace = "tachiyomi.presentation.core"
+    }
+
     compilerOptions {
         freeCompilerArgs.addAll(
             "-opt-in=androidx.compose.animation.ExperimentalAnimationApi",
@@ -21,24 +23,28 @@ kotlin {
             "-opt-in=kotlinx.coroutines.FlowPreview",
         )
     }
-}
 
-dependencies {
-    api(projects.core.common)
-    api(projects.i18n)
-    implementation(projects.icons.materialSymbols)
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.core.common)
+            api(projects.i18n)
+            implementation(projects.icons.materialSymbols)
 
-    // Compose
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.foundation)
-    implementation(libs.androidx.compose.material3)
-    api(libs.androidx.compose.material3NavSuite)
-    implementation(libs.androidx.compose.animation)
-    implementation(libs.androidx.compose.animationGraphics)
-    debugImplementation(libs.androidx.compose.uiTooling)
-    implementation(libs.androidx.compose.uiToolingPreview)
-    implementation(libs.androidx.compose.uiUtil)
+            implementation(libs.compose.foundation)
+            implementation(compose.material3)
+            api(compose.material3AdaptiveNavigationSuite)
+            implementation(libs.compose.animation)
+            implementation(libs.compose.animationGraphics)
+            implementation(libs.compose.uiUtil)
+            implementation(libs.moko.resources.compose)
 
-    implementation(libs.androidx.paging.runtime)
-    implementation(libs.androidx.paging.compose)
+            implementation(libs.androidx.paging.common)
+            implementation(libs.androidx.paging.compose)
+        }
+
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+        }
+    }
 }

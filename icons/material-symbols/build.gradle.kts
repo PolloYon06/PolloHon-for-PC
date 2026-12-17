@@ -1,16 +1,25 @@
 import mihon.gradle.tasks.GenerateVectorDrawablesTask
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.compose)
-
+    alias(mihonx.plugins.kotlin.multiplatform)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.kotlin.compose.compiler)
     alias(mihonx.plugins.spotless)
-
     alias(libs.plugins.valkyrie)
 }
 
-android {
-    namespace = "mihon.icons.materialsymbols"
+kotlin {
+    android {
+        namespace = "mihon.icons.materialsymbols"
+    }
+
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.compose.ui)
+        }
+    }
 }
 
 spotless {
@@ -31,7 +40,7 @@ valkyrie {
 
     iconPack {
         name = "MaterialSymbols"
-        targetSourceSet = "main"
+        targetSourceSet = "commonMain"
 
         nested {
             name = "Rounded"
@@ -45,7 +54,6 @@ valkyrie {
             autoMirror = false
         }
 
-        // https://github.com/ComposeGears/Valkyrie/pull/1019
         nested {
             name = "AutoMirroredRounded"
             sourceFolder = "autoMirroredRounded"
@@ -80,13 +88,9 @@ androidComponents {
                     "roundedFilled/photo",
                     "roundedFilled/play_arrow",
                     "roundedFilled/warning",
-                ).map { layout.projectDirectory.file("src/main/valkyrieResources/$it.svg") },
+                ).map { layout.projectDirectory.file("src/commonMain/valkyrieResources/$it.svg") },
             )
         }
         resSource.addGeneratedSourceDirectory(task) { it.outputDir }
     }
-}
-
-dependencies {
-    api(libs.androidx.compose.ui)
 }

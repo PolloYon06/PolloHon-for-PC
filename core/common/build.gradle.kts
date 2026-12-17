@@ -1,63 +1,67 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+
 plugins {
-    alias(mihonx.plugins.android.library)
+    alias(mihonx.plugins.kotlin.multiplatform)
     alias(mihonx.plugins.spotless)
 
     alias(libs.plugins.metro)
     alias(libs.plugins.kotlin.serialization)
 }
 
-android {
-    namespace = "eu.kanade.tachiyomi.core.common"
-}
-
 kotlin {
+    android {
+        namespace = "eu.kanade.tachiyomi.core.common"
+    }
+
     compilerOptions {
         freeCompilerArgs.addAll(
             "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
             "-opt-in=kotlinx.serialization.ExperimentalSerializationApi",
         )
     }
-}
 
-dependencies {
-    implementation(projects.core.metro)
-    implementation(projects.i18n)
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.core.metro)
+            implementation(projects.i18n)
 
-    api(libs.logcat)
+            api(libs.rxJava)
 
-    api(libs.rxJava)
+            api(libs.okhttp.core)
+            api(libs.okhttp.logging)
+            api(libs.okhttp.brotli)
+            api(libs.okhttp.dnsOverHttps)
+            api(libs.okio)
 
-    api(libs.okhttp.core)
-    api(libs.okhttp.logging)
-    api(libs.okhttp.brotli)
-    api(libs.okhttp.dnsOverHttps)
-    api(libs.okio)
+            api(libs.apollo)
 
-    api(libs.apollo)
+            api(libs.kotlinx.coroutines.core)
+            api(libs.kotlinx.serialization.json)
+            api(libs.kotlinx.serialization.jsonOkio)
 
-    implementation(libs.image.decoder)
+            implementation(libs.jsoup)
+            implementation(libs.natural.comparator)
+            implementation(libs.metro.runtime)
+        }
 
-    implementation(libs.unifile)
-    implementation(libs.archive)
+        androidMain.dependencies {
+            implementation(libs.image.decoder)
+            implementation(libs.unifile)
+            implementation(libs.archive)
+            api(libs.androidx.preference)
+            implementation(libs.androidx.webkit)
+            implementation(libs.quickJs)
+        }
 
-    api(libs.kotlinx.coroutines.core)
-    api(libs.kotlinx.serialization.json)
-    api(libs.kotlinx.serialization.jsonOkio)
+        jvmMain.dependencies {
+            implementation(libs.rhino)
+        }
 
-    api(libs.androidx.preference)
-    implementation(libs.androidx.webkit)
-
-    implementation(libs.jsoup)
-
-    // Sort
-    implementation(libs.natural.comparator)
-
-    // JavaScript engine
-    implementation(libs.quickJs)
-
-    testImplementation(libs.bundles.test)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testRuntimeOnly(libs.junit.platform.launcher)
-
-    implementation(libs.metro.runtime)
+        jvmTest.dependencies {
+            implementation(libs.bundles.test)
+            implementation(libs.kotlinx.coroutines.test)
+            runtimeOnly(libs.junit.platform.launcher)
+        }
+    }
 }

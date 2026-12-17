@@ -1,28 +1,47 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+
 plugins {
-    alias(mihonx.plugins.android.library)
+    alias(mihonx.plugins.kotlin.multiplatform)
     alias(mihonx.plugins.spotless)
 
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.kotlin.compose.compiler)
 }
 
-android {
-    namespace = "eu.kanade.tachiyomi.source"
-
-    defaultConfig {
-        consumerProguardFiles("consumer-proguard.pro")
+kotlin {
+    android {
+        namespace = "eu.kanade.tachiyomi.source"
     }
-}
 
-dependencies {
-    implementation(projects.core.common)
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.core.common)
 
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.injekt)
-    implementation(libs.rxJava)
-    implementation(libs.jsoup)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.injekt)
+            implementation(libs.rxJava)
+            implementation(libs.jsoup)
+            implementation(libs.compose.runtime)
+        }
 
-    implementation(libs.androidx.preference)
+        val androidJvmMain by creating {
+            dependsOn(commonMain.get())
+        }
 
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.runtime)
+        androidMain {
+            dependsOn(androidJvmMain)
+            dependencies {
+                implementation(libs.androidx.preference)
+            }
+        }
+
+        jvmMain {
+            dependsOn(androidJvmMain)
+            dependencies {
+                implementation(projects.extensionShim)
+            }
+        }
+    }
 }
